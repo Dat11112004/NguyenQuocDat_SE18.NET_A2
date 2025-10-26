@@ -1,0 +1,147 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "FU News - Home";
+}
+
+<div class="container py-5">
+
+    <!-- Title -->
+    <div class="text-center mb-5">
+        <h1 class="fw-bold text-primary display-5">FU News Portal</h1>
+        <p class="text-muted lead">Explore the latest stories and campus highlights</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <form method="get" class="input-group shadow-sm">
+                <input type="text"
+                       name="searchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control border-0 py-2"
+                       placeholder="Search articles, tags, or categories..." />
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <a href="/" class="btn btn-outline-secondary px-3">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                }
+            </form>
+        </div>
+    </div>
+
+    <!-- News List -->
+    @if (Model.NewsArticles.Any())
+    {
+        <div class="row g-4">
+            @foreach (var article in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card news-card h-100 border-0 shadow-sm">
+
+                        <!-- Article Content -->
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge category-badge px-3 py-1">
+                                    @article.Category?.CategoryName
+                                </span>
+
+                                <small class="text-muted">
+                                    @article.CreatedDate?.ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+
+                            <h5 class="card-title fw-semibold text-dark">
+                                @article.NewsTitle
+                            </h5>
+
+                            @if (!string.IsNullOrEmpty(article.Headline))
+                            {
+                                <h6 class="card-subtitle text-muted small mb-2">
+                                    @article.Headline
+                                </h6>
+                            }
+
+                            <p class="card-text small">
+                                @{
+                                    var preview = article.NewsContent ?? "";
+                                    preview = preview.Length > 140 ? preview.Substring(0, 140) + "..." : preview;
+                                }
+                                @preview
+                            </p>
+
+                            @if (article.NewsTags.Any())
+                            {
+                                <div class="mb-2">
+                                    @foreach (var tag in article.NewsTags)
+                                    {
+                                        <span class="badge bg-light text-secondary border me-1">
+                                            #@tag.Tag?.TagName
+                                        </span>
+                                    }
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(article.NewsSource))
+                            {
+                                <small class="text-muted fst-italic">
+                                    Source: @article.NewsSource
+                                </small>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- No Data UI -->
+        <div class="alert alert-light border text-center shadow-sm py-4">
+            <h4 class="fw-semibold mb-2">
+                @(string.IsNullOrEmpty(Model.SearchTerm) ? "No News Available" : "No Results Found")
+            </h4>
+
+            <p class="text-muted">
+                @(string.IsNullOrEmpty(Model.SearchTerm)
+                            ? "There are currently no news articles available."
+                            : $"No results found for “{Model.SearchTerm}”. Try different keywords.")
+        </p>
+    </div>
+        }
+</div>
+
+<style>
+    .news-card {
+        border-radius: 14px;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+        .news-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0px 12px 32px rgba(0, 0, 0, .12);
+        }
+
+    .category-badge {
+        background: linear-gradient(135deg, #007bff, #00d4ff);
+        font-size: .75rem;
+        border-radius: 50px;
+        color: white;
+        font-weight: 500;
+    }
+
+    .card-text {
+        max-height: 70px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+</style>
